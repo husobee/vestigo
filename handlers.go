@@ -125,7 +125,7 @@ var (
 					// validate origin is in list of acceptable allow-origins
 					allowedOrigin := false
 					allowedOriginExact := false
-					for _, v := range cors.GetAllowOrigin() {
+					for _, v := range cors.AllowOrigin {
 						if v == origin {
 							w.Header().Add("Access-Control-Allow-Origin", origin)
 							allowedOriginExact = true
@@ -134,7 +134,7 @@ var (
 						}
 					}
 					if !allowedOrigin {
-						for _, v := range cors.GetAllowOrigin() {
+						for _, v := range cors.AllowOrigin {
 							if v == "*" {
 								w.Header().Add("Access-Control-Allow-Origin", v)
 								allowedOrigin = true
@@ -144,7 +144,7 @@ var (
 					}
 
 					// if allow credentials is allowed on this resource respond with true
-					if allowCredentials := cors.GetAllowCredentials(); allowedOriginExact && allowCredentials {
+					if allowCredentials := cors.AllowCredentials; allowedOriginExact && allowCredentials {
 						w.Header().Add("Access-Control-Allow-Credentials", "true")
 					}
 				}

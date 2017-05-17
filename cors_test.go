@@ -373,25 +373,25 @@ func TestCorsMerge(t *testing.T) {
 		MaxAge:           1 * time.Second,
 		ExposeHeaders:    []string{"t", "t"},
 	}
-	if result := c.Merge(c2); result.GetAllowOrigin()[0] != "t" {
+	if result := c.Merge(c2); result.AllowOrigin[0] != "t" {
 		t.Error("should have merged allow origins from c2 into c")
 	}
-	if result := c.Merge(c2); !result.GetAllowCredentials() {
+	if result := c.Merge(c2); !result.AllowCredentials {
 		t.Error("should have merged allow credentials from c2 into c")
 	}
-	if result := c.Merge(c2); result.GetExposeHeaders()[0] != "t" {
+	if result := c.Merge(c2); result.ExposeHeaders[0] != "t" {
 		t.Error("should have merged expose headers from c2 into c")
 	}
-	if result := c.Merge(c2); len(result.GetExposeHeaders()) != 1 {
+	if result := c.Merge(c2); len(result.ExposeHeaders) != 1 {
 		t.Error("should have deduplicated expose headers from c2")
 	}
-	if result := c.Merge(c2); result.GetMaxAge() != 1*time.Second {
+	if result := c.Merge(c2); result.MaxAge != 1*time.Second {
 		t.Error("should have merged max age from c2")
 	}
-	if result := c.Merge(c2); result.GetAllowMethods()[0] != "t" {
+	if result := c.Merge(c2); result.AllowMethods[0] != "t" {
 		t.Error("should have merged allow methods from c2")
 	}
-	if result := c.Merge(c2); len(result.GetAllowMethods()) != 1 {
+	if result := c.Merge(c2); len(result.AllowMethods) != 1 {
 		t.Error("should have deduplicated allow methods from c2")
 	}
 }
