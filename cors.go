@@ -22,62 +22,32 @@ type CorsAccessControl struct {
 	AllowHeaders     []string
 }
 
-// GetAllowOrigin - returns the allow-origin string representation
-func (c *CorsAccessControl) GetAllowOrigin() []string {
-	return c.AllowOrigin
-}
-
-// GetAllowCredentials - returns the allow-credentials string representation
-func (c *CorsAccessControl) GetAllowCredentials() bool {
-	return c.AllowCredentials
-}
-
-// GetExposeHeaders - returns the expose-headers string representation
-func (c *CorsAccessControl) GetExposeHeaders() []string {
-	return c.ExposeHeaders
-}
-
-// GetMaxAge - returns the max-age string representation
-func (c *CorsAccessControl) GetMaxAge() time.Duration {
-	return c.MaxAge
-}
-
-// GetAllowMethods - returns the allow-methods string representation
-func (c *CorsAccessControl) GetAllowMethods() []string {
-	return c.AllowMethods
-}
-
-// GetAllowHeaders - returns the allow-headers string representation
-func (c *CorsAccessControl) GetAllowHeaders() []string {
-	return c.AllowHeaders
-}
-
 // Merge - Merge the values of one CORS policy into 'this' one
 func (c *CorsAccessControl) Merge(c2 *CorsAccessControl) *CorsAccessControl {
 	result := new(CorsAccessControl)
 	if c != nil {
 		if c2 == nil {
-			result.AllowOrigin = c.GetAllowOrigin()
-			result.AllowCredentials = c.GetAllowCredentials()
-			result.ExposeHeaders = c.GetExposeHeaders()
-			result.MaxAge = c.GetMaxAge()
-			result.AllowMethods = c.GetAllowMethods()
-			result.AllowHeaders = c.GetAllowHeaders()
+			result.AllowOrigin = c.AllowOrigin
+			result.AllowCredentials = c.AllowCredentials
+			result.ExposeHeaders = c.ExposeHeaders
+			result.MaxAge = c.MaxAge
+			result.AllowMethods = c.AllowMethods
+			result.AllowHeaders = c.AllowHeaders
 			return result
 		}
 
-		if allowOrigin := c2.GetAllowOrigin(); len(allowOrigin) != 0 {
-			result.AllowOrigin = append(c.GetAllowOrigin(), c2.GetAllowOrigin()...)
+		if allowOrigin := c2.AllowOrigin; len(allowOrigin) != 0 {
+			result.AllowOrigin = append(c.AllowOrigin, c2.AllowOrigin...)
 		} else {
-			result.AllowOrigin = c.GetAllowOrigin()
+			result.AllowOrigin = c.AllowOrigin
 		}
-		if allowCredentials := c2.GetAllowCredentials(); allowCredentials == true {
-			result.AllowCredentials = c2.GetAllowCredentials()
+		if allowCredentials := c2.AllowCredentials; allowCredentials == true {
+			result.AllowCredentials = c2.AllowCredentials
 		} else {
-			result.AllowCredentials = c.GetAllowCredentials()
+			result.AllowCredentials = c.AllowCredentials
 		}
-		if exposeHeaders := c2.GetExposeHeaders(); len(exposeHeaders) != 0 {
-			h := append(c.GetExposeHeaders(), c2.GetExposeHeaders()...)
+		if exposeHeaders := c2.ExposeHeaders; len(exposeHeaders) != 0 {
+			h := append(c.ExposeHeaders, c2.ExposeHeaders...)
 			seen := map[string]bool{}
 			for i, x := range h {
 				if seen[strings.ToLower(x)] {
@@ -87,15 +57,15 @@ func (c *CorsAccessControl) Merge(c2 *CorsAccessControl) *CorsAccessControl {
 				result.ExposeHeaders = append(result.ExposeHeaders, h[i])
 			}
 		} else {
-			result.ExposeHeaders = c.GetExposeHeaders()
+			result.ExposeHeaders = c.ExposeHeaders
 		}
-		if maxAge := c2.GetMaxAge(); maxAge.Seconds() != 0 {
-			result.MaxAge = c2.GetMaxAge()
+		if maxAge := c2.MaxAge; maxAge.Seconds() != 0 {
+			result.MaxAge = c2.MaxAge
 		} else {
-			result.MaxAge = c.GetMaxAge()
+			result.MaxAge = c.MaxAge
 		}
-		if allowMethods := c2.GetAllowMethods(); len(allowMethods) != 0 {
-			h := append(c.GetAllowMethods(), allowMethods...)
+		if allowMethods := c2.AllowMethods; len(allowMethods) != 0 {
+			h := append(c.AllowMethods, allowMethods...)
 			seen := map[string]bool{}
 			for i, x := range h {
 				if seen[x] {
@@ -105,10 +75,10 @@ func (c *CorsAccessControl) Merge(c2 *CorsAccessControl) *CorsAccessControl {
 				result.AllowMethods = append(result.AllowMethods, h[i])
 			}
 		} else {
-			result.AllowMethods = c.GetAllowMethods()
+			result.AllowMethods = c.AllowMethods
 		}
-		if allowHeaders := c2.GetAllowHeaders(); len(allowHeaders) != 0 {
-			h := append(c.GetAllowHeaders(), c2.GetAllowHeaders()...)
+		if allowHeaders := c2.AllowHeaders; len(allowHeaders) != 0 {
+			h := append(c.AllowHeaders, c2.AllowHeaders...)
 			seen := map[string]bool{}
 			for i, x := range h {
 				if seen[strings.ToLower(x)] {
@@ -118,7 +88,7 @@ func (c *CorsAccessControl) Merge(c2 *CorsAccessControl) *CorsAccessControl {
 				result.AllowHeaders = append(result.AllowHeaders, h[i])
 			}
 		} else {
-			result.AllowHeaders = c.GetAllowHeaders()
+			result.AllowHeaders = c.AllowHeaders
 		}
 	}
 	return result
@@ -133,7 +103,7 @@ func corsPreflight(gcors *CorsAccessControl, lcors *CorsAccessControl, allowedMe
 		// validate origin is in list of acceptable allow-origins
 		allowedOrigin := false
 		allowedOriginExact := false
-		for _, v := range cors.GetAllowOrigin() {
+		for _, v := range cors.AllowOrigin {
 			if v == origin {
 				w.Header().Add("Access-Control-Allow-Origin", origin)
 				allowedOriginExact = true
@@ -142,7 +112,7 @@ func corsPreflight(gcors *CorsAccessControl, lcors *CorsAccessControl, allowedMe
 			}
 		}
 		if !allowedOrigin {
-			for _, v := range cors.GetAllowOrigin() {
+			for _, v := range cors.AllowOrigin {
 				if v == "*" {
 					w.Header().Add("Access-Control-Allow-Origin", v)
 					allowedOrigin = true
@@ -164,7 +134,7 @@ func corsPreflight(gcors *CorsAccessControl, lcors *CorsAccessControl, allowedMe
 			// if there are no cors settings for this resource, use the allowedMethods,
 			// if there are settings for cors, use those
 			responseMethods := []string{}
-			if methods := cors.GetAllowMethods(); len(methods) != 0 {
+			if methods := cors.AllowMethods; len(methods) != 0 {
 				for _, x := range methods {
 					if x == method {
 						responseMethods = append(responseMethods, x)
@@ -188,15 +158,15 @@ func corsPreflight(gcors *CorsAccessControl, lcors *CorsAccessControl, allowedMe
 		}
 
 		// if allow credentials is allowed on this resource respond with true
-		if allowCredentials := cors.GetAllowCredentials(); allowedOriginExact && allowCredentials {
+		if allowCredentials := cors.AllowCredentials; allowedOriginExact && allowCredentials {
 			w.Header().Add("Access-Control-Allow-Credentials", "true")
 		}
 
-		if exposeHeaders := cors.GetExposeHeaders(); len(exposeHeaders) != 0 {
+		if exposeHeaders := cors.ExposeHeaders; len(exposeHeaders) != 0 {
 			// if we have expose headers, send them
 			w.Header().Add("Access-Control-Expose-Headers", strings.Join(exposeHeaders, ", "))
 		}
-		if maxAge := cors.GetMaxAge(); maxAge.Seconds() != 0 {
+		if maxAge := cors.MaxAge; maxAge.Seconds() != 0 {
 			// optional, if we have a max age, send it
 			sec := fmt.Sprint(int64(maxAge.Seconds()))
 			w.Header().Add("Access-Control-Max-Age", sec)
@@ -206,7 +176,7 @@ func corsPreflight(gcors *CorsAccessControl, lcors *CorsAccessControl, allowedMe
 			header = strings.Replace(header, " ", "", -1)
 			requestHeaders := strings.Split(header, ",")
 
-			allowHeaders := cors.GetAllowHeaders()
+			allowHeaders := cors.AllowHeaders
 
 			goodHeaders := []string{}
 
