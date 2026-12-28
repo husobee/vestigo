@@ -258,11 +258,15 @@ func (r *Router) find(req *http.Request) (prefix string, h http.HandlerFunc) {
 			search = search[l:]
 
 			if search == "" && cn != nil && cn.parent != nil && cn.resource.allowedMethods == "" {
+				// An empty remainder belongs to the local wildcard. Only
+				// restore consumed text when falling back to an ancestor.
+				if cn.findChildWithType(mtype) != nil {
+					goto MatchAny
+				}
 				parent := cn.parent
-				search = cn.prefix
 				for parent != nil {
 					if sib := parent.findChildWithLabel('*'); sib != nil {
-						search = parent.prefix + search
+						search = parent.prefix + cn.prefix
 						cn = parent
 						goto MatchAny
 					}

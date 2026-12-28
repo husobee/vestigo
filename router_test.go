@@ -1248,3 +1248,35 @@ func TestRouter_Issue79(t *testing.T) {
 	assert.Equal(t, w.Body.String(), "p1/p2")
 
 }
+
+func TestRouterEmptyWildcard(t *testing.T) {
+	r := NewRouter()
+	handler := func(w http.ResponseWriter, req *http.Request) {
+		fmt.Fprintf(w, "%s|%s", Param(req, "param"), Param(req, "_name"))
+	}
+	r.Get("/unique/*substr", handler)
+	r.Get("/common/this/*substr", handler)
+	r.Get("/common/that/:param/*substr", handler)
+
+	for _, tc := range []struct {
+		path string
+		code int
+		body string
+	}{
+		{"/unique/", http.StatusOK, "|"},
+		{"/unique/abc", http.StatusOK, "|abc"},
+		{"/common/this/", http.StatusOK, "|"},
+		{"/common/this/abc/", http.StatusOK, "|abc/"},
+		{"/common/that/", http.StatusNotFound, ""},
+		{"/common/that/abc/", http.StatusOK, "abc|"},
+		{"/common/that/abc/def/ghi", http.StatusOK, "abc|def/ghi"},
+	} {
+		req, _ := http.NewRequest(http.MethodGet, tc.path, nil)
+		w := httptest.NewRecorder()
+		r.Find(req)(w, req)
+		assert.Equal(t, tc.code, w.Code, tc.path)
+		if tc.code == http.StatusOK {
+			assert.Equal(t, tc.body, w.Body.String(), tc.path)
+		}
+	}
+}
