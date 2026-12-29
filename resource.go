@@ -31,7 +31,7 @@ func newResource() *resource {
 // CopyTo - Copy the Resource to another Resource passed in by reference
 func (h *resource) CopyTo(v *resource) {
 	*v.Cors = *h.Cors
-	v.Get = h.Get
+	v.Head = h.Head
 	v.Connect = h.Connect
 	v.Delete = h.Delete
 	v.Get = h.Get
